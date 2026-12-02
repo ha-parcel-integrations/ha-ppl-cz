@@ -55,6 +55,7 @@ A custom Home Assistant integration for [PPL CZ](https://www.ppl.cz), one of Cze
 - **Account source**: a mojePPL account (the app's e-mail + PIN login — no password needed)
 - **Tracking-code source**: nothing — just the tracking number(s) printed on your shipping confirmation or delivery notice
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -69,6 +70,7 @@ Or click the button below to open it directly in the Marketplace:
 ### Manual
 
 Copy `custom_components/ppl_cz` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Choosing a source
 

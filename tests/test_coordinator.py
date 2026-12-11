@@ -22,6 +22,7 @@ from custom_components.ppl_cz.const import (
     ParcelStatus,
 )
 from custom_components.ppl_cz.coordinator import (
+    _ANCHOR_SLACK,
     PPLCZCoordinator,
     _hottest_tier_minutes,
     _in_quiet_window,
@@ -442,13 +443,13 @@ def test_daytime_candidate_outside_window_is_tier_plus_stagger():
 def test_now_inside_quiet_window_jumps_to_next_anchor():
     now = datetime(2026, 1, 1, 1, 0, tzinfo=UTC)  # an anchor poll itself
     interval = _next_update_interval(now, HOT_INTERVAL_MINUTES, "entry-1")
-    assert now + interval == datetime(2026, 1, 1, 6, 0, tzinfo=UTC)
+    assert now + interval == datetime(2026, 1, 1, 6, 0, tzinfo=UTC) + _ANCHOR_SLACK
 
 
 def test_candidate_landing_in_quiet_window_clamps_to_the_midnight_anchor():
     now = datetime(2026, 1, 1, 23, 50, tzinfo=UTC)
     interval = _next_update_interval(now, MID_INTERVAL_MINUTES, "entry-1")
-    assert now + interval == datetime(2026, 1, 2, 0, 0, tzinfo=UTC)
+    assert now + interval == datetime(2026, 1, 2, 0, 0, tzinfo=UTC) + _ANCHOR_SLACK
 
 
 # ---------------------------------------------------------------------------

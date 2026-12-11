@@ -27,6 +27,7 @@ from custom_components.ppl_cz.tracking.api import (
     PPLCZTrackingNotFound,
 )
 from custom_components.ppl_cz.tracking.coordinator import (
+    _ANCHOR_SLACK,
     PPLCZTrackingCoordinator,
     _hottest_tier_minutes,
     _in_quiet_window,
@@ -421,7 +422,7 @@ def test_next_update_interval_none_tier_suspends():
 def test_now_inside_quiet_window_jumps_to_next_anchor():
     now = datetime(2026, 1, 1, 2, 0, tzinfo=UTC)
     interval = _next_update_interval(now, HOT_INTERVAL_MINUTES, "entry-1")
-    assert now + interval == datetime(2026, 1, 1, 6, 0, tzinfo=UTC)
+    assert now + interval == datetime(2026, 1, 1, 6, 0, tzinfo=UTC) + _ANCHOR_SLACK
 
 
 def test_candidate_landing_in_quiet_window_clamps_to_the_midnight_anchor():
@@ -584,3 +585,16 @@ async def test_a_parcel_the_delivered_list_leaves_out_still_fires_delivered(hass
 
     assert sorted(e.data["barcode"] for e in delivered) == [CODE_A, CODE_B]
     assert len(coord.delivered) == 1
+
+
+def test_a_poll_just_before_an_anchor_does_not_loop():
+    # Home Assistant can fire the anchor poll up to a second early; its
+    # follow-up must still land past the anchor, not a moment later.
+    for anchor in (
+        datetime(2026, 1, 2, 0, 0, tzinfo=UTC),
+        datetime(2026, 1, 2, 6, 0, tzinfo=UTC),
+    ):
+        early = anchor - timedelta(milliseconds=500)
+        interval = _next_update_interval(early, HOT_INTERVAL_MINUTES, "entry-1")
+        assert interval is not None
+        assert early + interval - timedelta(seconds=1) > anchor

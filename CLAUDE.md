@@ -22,7 +22,7 @@ you act in one of these areas:
 | touch entities, sensors, config/options flow, coordinator, diagnostics, translations | *Home Assistant developer docs* (its table points on to the canonical HA page — don't rely on memory) |
 | add/rename a parcel field, a `ParcelStatus`, or a bus event; change the sort/first-refresh; touch unmapped-status logging | *Parcel contract* — exact key set, units, sort, events + suppression; `test_parcels.py::test_normalize_publishes_exactly_the_canonical_keys` guards the key set |
 | change which optional field this carrier populates vs. always returns `None` | Update the affected variant in `const.py`'s **`CAPABILITIES_BY_VARIANT`** in the same commit (not the flat `CAPABILITIES` alias, which the docs site never reads) — it feeds the comparison table on the docs site, so a field that starts (or stops) coming back non-null and isn't reflected there is a wrong claim on the website, not just a stale comment. A variant added here also needs a matching backend under this repo's `auth:` mapping in the docs site's `data/carriers.yml`, or the site claims the wrong way in |
-| ship anything while below 1.0.0 (unconfirmed data) | *Pre-1.0 releases* — one-shot WARNINGs for every guessed shape/code |
+| ship anything that rests on unconfirmed data | *Unconfirmed data* — one-shot WARNINGs for every guessed shape/code |
 | consider "fixing" a lint/pattern the skill flags (inline client, sync requests) | *Deliberate skill divergences* — likely intentional, don't re-flag |
 | commit, bump, tag, release, or write release notes; add a feature without a test | *Workflow / Commits / Versioning / Testing* |
 
@@ -325,7 +325,7 @@ a calendar entity — see the two-source note above. `const.py`'s `PLATFORMS`
 and `CAPABILITIES_BY_VARIANT` both reflect the split; keep them in agreement
 if either source's field support ever changes.
 
-**Pre-1.0 one-shot warnings** (`account/parcels.py`, all structure-only — no
+**Unconfirmed-data one-shot warnings** (`account/parcels.py`, all structure-only — no
 values): first populated shipment-list item shape, first populated
 event-history item shape, an unmapped `lastShipmentEvent`/event `code`, a
 `toDeliveryPoint.type` value seen for the first time (the enum's members

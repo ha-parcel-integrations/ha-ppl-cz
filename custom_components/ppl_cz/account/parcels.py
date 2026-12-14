@@ -65,7 +65,7 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
 # only once per HA session instead of on every poll.
 _unmapped_statuses_logged: set[str] = set()
 
-# One-shot pre-1.0 shape warnings (CONVENTIONS.md: unconfirmed shapes warn
+# One-shot shape warnings (CONVENTIONS.md: unconfirmed shapes warn
 # once, on structure only, never on values).
 _items_shape_logged = False
 _events_shape_logged = False

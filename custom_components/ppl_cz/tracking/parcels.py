@@ -191,8 +191,7 @@ def build_history(
     Each entry is ``{code, eventDate, eventText}`` on the wire. Unlike the
     account source this arrives inline with the main lookup, at no extra
     request cost — still opt-in via ``CONF_INCLUDE_HISTORY``, for consistency
-    across the suite (the bpost precedent: keep it off by default even when
-    it costs nothing). Sorted oldest -> newest, capped at ``max_events``.
+    across the suite (off by default even when it costs nothing). Sorted oldest -> newest, capped at ``max_events``.
     """
     parseable: list[tuple[datetime, dict]] = []
     unparseable: list[dict] = []

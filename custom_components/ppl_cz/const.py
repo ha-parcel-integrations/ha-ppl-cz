@@ -70,9 +70,8 @@ KNOWN_CAPABILITIES = frozenset(
 
 # Named CAPABILITIES_BY_VARIANT, not a CONF_SOURCE-keyed dict, because the
 # docs site's generator (ha-parcel-integrations.github.io/scripts/generate.py)
-# regex-parses this exact constant name for a multi-backend carrier — see
-# bpost's own const.py for the precedent this follows. Variant labels are
-# human-readable strings (matching bpost's "Tracking"/"Account"), not the
+# regex-parses this exact constant name for a multi-backend carrier.
+# Variant labels are human-readable strings ("Tracking"/"Account"), not the
 # internal SOURCE_* values. CAPABILITIES stays as a flat alias to the
 # account variant, for any docs-site consumer still expecting a single set.
 #
@@ -191,7 +190,7 @@ CONF_ACCESS_TOKEN = "access_token"
 CONF_TOKEN_EXPIRES_AT = "token_expires_at"
 
 # Tracking hub only: the user-entered barcodes, stored in the config entry
-# options as a list of {barcode} dicts — mirrors bpost's tracking source.
+# options as a list of {barcode} dicts.
 CONF_PARCELS = "parcels"
 CONF_BARCODE = "barcode"
 
@@ -210,8 +209,7 @@ DEFAULT_DELIVERED_FILTER_AMOUNT = 7
 # both as unmeasured, not confirmed safe. The account DTOs carry no ETA at
 # all (see CAPABILITIES above), so the "1h before planned_from" lookahead
 # never has a value to compare against there — an out_for_delivery parcel
-# always jumps straight to the hot tier, the same "planned_from always None"
-# shape ha-quickpac/ha-sameday/ha-sunyou hit on their own conversions. The
+# always jumps straight to the hot tier. The
 # tracking source has a real expectedDeliveryDate, so its lookahead can fire.
 #
 # Quiet window: no polling between these local hours except the two anchors
@@ -226,8 +224,7 @@ QUIET_WINDOW_END_HOUR = 6
 # mid-tier poll is also how a new shipment gets discovered, since a single
 # account call is the only way to see one that appeared without going
 # through this integration. The tracking coordinator has no such discovery
-# concern (the user adds barcodes explicitly) and may suspend entirely, like
-# bpost's/dragonfly's barcode-based model.
+# concern (the user adds barcodes explicitly) and may suspend entirely.
 HOT_INTERVAL_MINUTES = 15
 MID_INTERVAL_MINUTES = 45
 HOT_LOOKAHEAD_HOURS = 1

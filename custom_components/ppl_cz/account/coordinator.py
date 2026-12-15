@@ -127,7 +127,7 @@ class PPLCZCoordinator(DataUpdateCoordinator[list[dict]]):
     ``self.delivered_outgoing`` the sent ones. Both directions come from the
     *same* list call — split by
     :func:`~custom_components.ppl_cz.parcels.shipment_direction`, not by two
-    separate endpoints (unlike DHL NL / DPD).
+    separate endpoints.
     """
 
     config_entry: ConfigEntry
@@ -163,7 +163,7 @@ class PPLCZCoordinator(DataUpdateCoordinator[list[dict]]):
         # barcode -> (last seen lastShipmentEvent, canonical history list).
         # GET .../events is a fan-out — one request per parcel — so it's
         # refetched only when the shipment's coarse status changed since the
-        # last poll, mirroring DHL NL's track-trace cache.
+        # last poll.
         self._history_cache: dict[str, tuple[str | None, list[dict]]] = {}
         # Shipment ids already probed against the unconfirmed deliveryInfo
         # endpoint (see _probe_delivery_info) — probed once per shipment,

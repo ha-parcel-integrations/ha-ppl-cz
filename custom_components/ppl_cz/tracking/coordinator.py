@@ -7,7 +7,7 @@ does), and publishes the same canonical parcel lists / event set the account
 coordinator does. Unlike the account source there is no discovery — the user
 adds barcodes explicitly through the options flow — so this coordinator may
 suspend polling entirely once nothing is tracked or everything tracked is
-delivered, mirroring bpost's/Packeta's barcode-based model rather than the
+delivered, rather than the
 account source's "never fully stops" one.
 """
 

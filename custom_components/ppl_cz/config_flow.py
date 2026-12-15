@@ -6,9 +6,7 @@ Two sources, picked from a menu (``async_step_user``):
   (``async_step_account`` -> ``async_step_code``): step 1 requests an e-mail
   PIN, step 2 confirms it, then immediately exchanges the resulting one-time
   password for a bearer token pair. Reauth reuses the same two steps against
-  the same e-mail — mirrors ha-vinted-go's passwordless flow shape (this
-  suite's other multi-step, non-password login), not copied field-for-field
-  since PPL CZ's PIN+password-exchange mechanics are its own. This is the
+  the same e-mail. This is the
   only source that can reauth: the tracking source has no credential.
 * **Tracking codes** — ``async_step_tracking``, the website
   tracking-by-number surface. No credential, so it makes no network call:
@@ -293,8 +291,7 @@ class PPLCZOptionsFlowHandler(OptionsFlowWithReload):
 
     An account hub keeps its single sectioned form (delivered retention +
     history) that reloads once saved — unchanged from before this source
-    split. A tracking hub instead shows a menu (mirrors Packeta, the other
-    account-less carrier in the suite): ``incoming_parcels``/
+    split. A tracking hub instead shows a menu: ``incoming_parcels``/
     ``outgoing_parcels`` each manage one direction's tracked barcode list —
     the website payload cannot tell the two apart, so the user declares it
     by filing a code in one list or the other — with a live coordinator
@@ -414,9 +411,6 @@ class PPLCZOptionsFlowHandler(OptionsFlowWithReload):
         alone — except for a code submitted here that was filed the other
         way, which moves rather than being rejected: re-entering a code in
         the other list is how a user corrects a parcel they filed wrongly.
-        Mirrors ha-packeta's ``_async_step_parcel_list`` exactly, since PPL
-        CZ's tracking source has the same account-less, direction-cannot-be-
-        inferred shape.
         """
         step_id = f"{direction}_parcels"
         errors: dict[str, str] = {}

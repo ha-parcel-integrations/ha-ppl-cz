@@ -63,18 +63,18 @@ status vocabularies. Not duplicated here; this section is integration-level
 decisions only.
 
 **Two sources, `account/` and `tracking/` subpackages.**
-Mirrors bpost's split exactly: each source owns its client, coordinator and
+Each source owns its client, coordinator and
 normaliser under `custom_components/ppl_cz/<source>/`; `api.py`,
 `coordinator.py` and `parcels.py` at package root are re-export shims kept so
 pre-split imports and automations still resolve (`api.py`/`coordinator.py`
-use bpost's `globals().update(vars(_account))` trick, not a named re-export,
+use a `globals().update(vars(_account))` trick, not a named re-export,
 since the account modules have a wide public surface — including private
 helpers older tests reach into). `session.py` stays at the root: both
 sources hit `api.dhl.com` and need the cookie-free jar, so it isn't an
 account concern.
 - **`entry.data[CONF_SOURCE]` picks the source** (`account` / `tracking`),
   chosen from a menu at setup. **A missing key defaults to `SOURCE_ACCOUNT`**
-  — the inverse of bpost's default, because this repo started as an
+  — because this repo started as an
   account-only integration. Every `entry.data.get(CONF_SOURCE, …)` in this
   repo takes `SOURCE_ACCOUNT` as its fallback; getting it backwards would
   silently convert every existing user's account hub into an empty tracking
@@ -87,14 +87,14 @@ account concern.
   `CAPABILITIES` itself stays a **`CAPABILITIES_BY_VARIANT`** dict, not
   `CONF_SOURCE`-keyed — the docs site's generator
   (`ha-parcel-integrations.github.io/scripts/generate.py`) regex-parses that
-  exact constant name (see bpost's own precedent), keyed by human-readable
+  exact constant name, keyed by human-readable
   variant labels (`"Account"`/`"Tracking"`) rather than the internal
   `SOURCE_*` values. `CAPABILITIES` is a flat alias to the `"Account"`
   variant for any consumer still expecting one set.
 - **The tracking hub is a singleton; account hubs stay multi-entry.**
   `async_set_unique_id(f"{DOMAIN}_{SOURCE_TRACKING}")` +
   `_abort_if_unique_id_configured()` in `config_flow.py` — the same effect
-  `single_config_entry` has for `ha-sunyou`/`ha-quickpac`/`ha-sameday`,
+  `single_config_entry` has,
   applied to one source instead of the whole integration. Do **not** add
   `single_config_entry` to `manifest.json` — multi-account is deliberate.
 - **Reauth is account-only and unreachable from a tracking entry** — the
@@ -104,8 +104,8 @@ account concern.
   never inferred.** The website payload carries no `discriminator` and no
   sender/recipient split, and with no account there is no identity to
   compare a party against — a parcel the user sent and one they are
-  receiving look identical on the wire. Copied `ha-packeta`'s solution for
-  the same account-less problem: `CONF_DIRECTION` on each `CONF_PARCELS`
+  receiving look identical on the wire. So it is stored:
+  `CONF_DIRECTION` on each `CONF_PARCELS`
   entry (`DIRECTION_INCOMING`/`DIRECTION_OUTGOING`,
   `DEFAULT_DIRECTION = DIRECTION_INCOMING` so a pre-existing entry needs no
   migration), one shared list, two options-flow steps
@@ -281,14 +281,13 @@ and documentation.
 
 **One list call returns both directions — split by `shipment_direction()`,
 not two endpoints.** `GET /api/v2/me/shipments?shipment_type=ALL` answers for
-incoming *and* outgoing shipments in one response (unlike DHL NL/DPD's
-separate "sent" endpoint). `parcels.shipment_direction()` reads the
+incoming *and* outgoing shipments in one response. `parcels.shipment_direction()` reads the
 (unconfirmed) `discriminator` field first, falling back to which
 subtype-only field is present (`sender` → incoming, `recipient` →
 outgoing); a shipment matching neither logs a one-shot warning and defaults
 to incoming rather than silently dropping it from every list. The
-coordinator mirrors vinted-go's shape for this (one coordinator, `data`/
-`delivered`/`outgoing`/`delivered_outgoing`), not DHL NL's two-coordinator
+coordinator publishes both (one coordinator, `data`/
+`delivered`/`outgoing`/`delivered_outgoing`), not a two-coordinator
 split — PPL CZ has no second endpoint to justify one.
 
 **`delivered_at` is populated only when the history option is on.** Unlike
@@ -301,8 +300,8 @@ fan-out cost unconditionally just for one timestamp, `delivered_at` stays
 `dimensions`. This was folded back into `tracking.md` as a correction (the
 original mapping table didn't flag the option dependency).
 
-**History fan-out is cached on the shipment's coarse status**, mirroring DHL
-NL's track-trace cache: `coordinator._history_for` refetches
+**History fan-out is cached on the shipment's coarse status**:
+`coordinator._history_for` refetches
 `GET .../events` only when `lastShipmentEvent` changed since the last poll,
 not every refresh. A failed events call is best-effort — it keeps whatever
 was cached (or `None`) rather than failing the whole poll or blanking the
@@ -427,8 +426,8 @@ interval half of this divergence is gone: `CONF_REFRESH_INTERVAL` (15/30/60/
 120/240 min plus `"auto"`, Phase 1, 0.10.0) was removed in the Phase 2
 convergence (suite-wide: no user-facing interval), so this carrier now matches the scaffold's no-interval
 model — see the tripwire above; don't add the option back. **Tracking
-source**: the scaffold's own update-listener + live-refresh model, like
-bpost's tracking source and Packeta — combining a reload flow with a
+source**: the scaffold's own update-listener + live-refresh model —
+combining a reload flow with a
 listener is deprecated, which is exactly why the two sources diverge from
 each other here.
 
@@ -436,8 +435,7 @@ each other here.
 (see "No ETA, ever" above), so `planned_from` is always `None`: every
 `out_for_delivery` parcel takes the "no `planned_from`" branch straight to
 the hot tier, and the 1h-lookahead branch is architecturally unreachable
-from real account data — the same situation `ha-quickpac`/`ha-sameday`/
-`ha-sunyou` hit. Its tests therefore exercise that branch with hand-built
+from real account data. Its tests therefore exercise that branch with hand-built
 dicts / a patched tier helper rather than an invented ETA payload. **The
 tracking source has a real `expectedDeliveryDate`**, so its 1h-lookahead
 branch is reachable from real data — its tests use a real ISO timestamp
@@ -446,8 +444,7 @@ instead. Both coordinators surface the tier in diagnostics under
 at the end of every `_async_update_data`. One further split: the account
 coordinator never fully suspends (a single call is the only way to
 discover a new shipment); the tracking coordinator may suspend entirely
-when nothing is tracked or everything tracked is delivered, mirroring
-bpost's/Packeta's barcode-based model.
+when nothing is tracked or everything tracked is delivered.
 
 ## Running tests
 

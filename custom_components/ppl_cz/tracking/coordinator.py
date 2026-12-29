@@ -354,12 +354,14 @@ class PPLCZTrackingCoordinator(DataUpdateCoordinator[list[dict]]):
         # Events and remembered state cover every parcel; the retention option
         # only limits what the delivered sensor shows. A never-fetched parcel
         # stays out: its placeholder status is not the carrier's, and the first
-        # real one would otherwise fire as a change or a delivery.
+        # real one would otherwise fire as a change or a delivery. One already
+        # known keeps its remembered state.
         placeholders = {id(parcel) for code, parcel in entries if code in never_fetched}
         combined_in = [
             parcel
             for parcel in normalized_active + delivered_sorted
             if id(parcel) not in placeholders
+            or parcel["barcode"] in (self._known_state or {})
         ]
         self._fire_change_events(combined_in)
         self._known_state = self._status_map(combined_in)
@@ -369,6 +371,7 @@ class PPLCZTrackingCoordinator(DataUpdateCoordinator[list[dict]]):
             parcel
             for parcel in self.outgoing + delivered_outgoing_sorted
             if id(parcel) not in placeholders
+            or parcel["barcode"] in (self._known_outgoing_state or {})
         ]
         self._fire_outgoing_change_events(combined_out)
         self._known_outgoing_state = self._status_map(combined_out)

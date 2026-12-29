@@ -130,6 +130,30 @@ async def test_not_found_marks_one_barcode_unknown_and_leaves_the_poll_intact(ha
     assert by_code[CODE_B]["status"] == ParcelStatus.IN_TRANSIT
 
 
+async def test_a_failed_first_fetch_does_not_fake_a_delivery(hass):
+    """After a restart, a parcel delivered long ago may fail its first fetch."""
+    entry = _entry([{CONF_BARCODE: CODE_A}, {CONF_BARCODE: CODE_B}])
+    entry.add_to_hass(hass)
+    replies = {
+        CODE_A: tracking_shipment(CODE_A, phase="ShipmentInTransport"),
+        CODE_B: PPLCZTrackingApiError("HTTP 500"),
+    }
+    coordinator = PPLCZTrackingCoordinator(hass, _client(replies), entry)
+
+    fired = []
+    for suffix in ("parcel_registered", "parcel_status_changed", "parcel_delivered"):
+        hass.bus.async_listen(f"{DOMAIN}_{suffix}", lambda e: fired.append(e))
+
+    await coordinator._async_update_data()
+    await coordinator._async_update_data()
+    replies[CODE_B] = tracking_shipment(CODE_B, phase="Delivered")
+    await coordinator._async_update_data()
+    await hass.async_block_till_done()
+
+    assert len(coordinator.delivered) == 1
+    assert fired == []
+
+
 async def test_a_real_400_fails_the_poll_when_nothing_else_succeeds(hass):
     entry = _entry([{CONF_BARCODE: CODE_A, CONF_DIRECTION: DIRECTION_INCOMING}])
     entry.add_to_hass(hass)

@@ -305,6 +305,10 @@ class PPLCZTrackingCoordinator(DataUpdateCoordinator[list[dict]]):
         if to_fetch and errors == len(to_fetch) and not raws:
             raise UpdateFailed("PPL CZ tracking unreachable for all tracked parcels")
 
+        # A parcel that has never been fetched successfully is published with a
+        # placeholder status that is not the carrier's.
+        never_fetched = {code for code in to_fetch if code not in raws}
+
         include_history = self._include_history
         entries = [
             (
@@ -348,13 +352,24 @@ class PPLCZTrackingCoordinator(DataUpdateCoordinator[list[dict]]):
         )
 
         # Events and remembered state cover every parcel; the retention option
-        # only limits what the delivered sensor shows.
-        combined_in = normalized_active + delivered_sorted
+        # only limits what the delivered sensor shows. A never-fetched parcel
+        # stays out: its placeholder status is not the carrier's, and the first
+        # real one would otherwise fire as a change or a delivery.
+        placeholders = {id(parcel) for code, parcel in entries if code in never_fetched}
+        combined_in = [
+            parcel
+            for parcel in normalized_active + delivered_sorted
+            if id(parcel) not in placeholders
+        ]
         self._fire_change_events(combined_in)
         self._known_state = self._status_map(combined_in)
 
         # Outgoing = active + delivered, same reasoning.
-        combined_out = self.outgoing + delivered_outgoing_sorted
+        combined_out = [
+            parcel
+            for parcel in self.outgoing + delivered_outgoing_sorted
+            if id(parcel) not in placeholders
+        ]
         self._fire_outgoing_change_events(combined_out)
         self._known_outgoing_state = self._status_map(combined_out)
 

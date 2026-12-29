@@ -183,7 +183,7 @@ def note_delivery_info_shape(payload: dict) -> None:
     This endpoint (``GET .../shipments/{id}/deliveryInfo``) was never called
     live before this probe — its existence came from static analysis only,
     and whether it actually carries a usable ETA/delivery window is an open
-    question this warning exists to close. See PPL CZ's CLAUDE.md "No ETA,
+    question this warning exists to close. See PPL CZ's AGENTS.md "No ETA,
     ever" note for why the integration otherwise has nothing to put in
     `planned_from`/`planned_to`.
     """

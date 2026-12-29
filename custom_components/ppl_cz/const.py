@@ -109,7 +109,7 @@ CAPABILITIES = CAPABILITIES_BY_VARIANT["Account"]
 # grant's username is the plain e-mail address, and step 2 mints a fresh
 # password for that one identity every time anyone runs the login. So a login
 # in the mobile app rotates the password stored here out from under us (and a
-# login here does the same to the app) — see CLAUDE.md, "One credential per
+# login here does the same to the app) — see AGENTS.md, "One credential per
 # account".
 API_BASE = "https://api.dhl.com/ecs/ppl/mobapp"
 REGISTRATIONS_URL = f"{API_BASE}/api/v1/registrations"

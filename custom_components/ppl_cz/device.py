@@ -22,16 +22,13 @@ ATTRIBUTION = "Data provided by PPL CZ"
 def build_device_info(entry: ConfigEntry) -> DeviceInfo:
     """Return the DeviceInfo shared by every entity of this hub.
 
-    An account hub's identifier is part of the name, so two configured
-    accounts do not produce two indistinguishable devices. Entities inherit
-    it via ``has_entity_name``, yielding names like
-    "PPL CZ (you@example.com) Incoming parcels". Only one tracking hub can
-    ever exist (config_flow.py's fixed unique id), so its name is fixed too.
+    The account is left out of the name: every Home Assistant user can read
+    it in friendly names and entity ids, not just admins.
     """
     if entry.data.get(CONF_SOURCE, SOURCE_ACCOUNT) == SOURCE_TRACKING:
         name = "PPL CZ (tracking codes)"
     else:
-        name = f"PPL CZ ({entry.title})"
+        name = "PPL CZ account"
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
         name=name,

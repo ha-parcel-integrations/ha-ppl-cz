@@ -83,7 +83,7 @@ async def test_setup_and_unload(hass):
         await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
 
-    incoming = hass.states.get("sensor.ppl_cz_user_example_test_incoming_parcels")
+    incoming = hass.states.get("sensor.ppl_cz_account_incoming_parcels")
     assert incoming is not None
     assert incoming.state == "1"
 
@@ -198,7 +198,7 @@ async def test_missing_conf_source_defaults_to_an_account_hub(hass):
         await hass.async_block_till_done()
     assert isinstance(entry.runtime_data.coordinator, PPLCZCoordinator)
     # No calendar entity on an account hub, even implicitly.
-    assert hass.states.get("calendar.ppl_cz_user_example_test_deliveries") is None
+    assert hass.states.get("calendar.ppl_cz_account_deliveries") is None
 
 
 def _tracking_entry(**options) -> MockConfigEntry:

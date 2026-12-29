@@ -11,8 +11,8 @@ imported automatically — there is nothing to add by hand, and no services to
 call. The automations here react to the parcel **events** below.
 
 All examples assume a single PPL CZ account. Adjust entity IDs to match yours;
-with more than one account configured, every entity ID carries the account's
-e-mail address.
+with more than one account configured, the entity IDs of the second one end in
+`_2` unless you rename them.
 
 ## Events used in the examples
 

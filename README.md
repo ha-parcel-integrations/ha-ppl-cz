@@ -153,7 +153,7 @@ Standard HA removal applies: **Settings → Devices & Services → PPL CZ → �
 
 ## Sensors
 
-Each hub (an account, or the one tracking-code hub) gets its own set, named after the account e-mail or `tracking_codes`:
+Each hub (an account, or the one tracking-code hub) gets its own set; `<hub>` is `account` or `tracking_codes`. With several accounts, rename the devices to tell them apart. Entities created before 2.0.1 keep their old entity IDs.
 
 | Entity | Description |
 |---|---|
